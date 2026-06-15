@@ -1,3 +1,5 @@
+import { info } from './info';
+
 export const content = {
   nav: {
     brand: 'Coldmaster',
@@ -7,7 +9,7 @@ export const content = {
   hero: {
     badge: 'Sistemas de A/C para transporte',
     titleLine1: 'Cada día con el A/C fallando,',
-    titleLine2: 'tu flota te está cobrando.',
+    titleLine2: 'tu flotilla te está cobrando.',
     description:
       'Fabricamos e instalamos sistemas de A/C para autobuses, sprinters, tractocamiones y carga refrigerada',
     ctaLabel:
@@ -36,7 +38,7 @@ export const content = {
   problema: {
     banner: {
       eyebrow: 'El problema real',
-      title: 'Lo que le cuesta a tu flota tener el A/C mal resuelto',
+      title: 'Lo que le cuesta a tu flotilla tener el A/C mal resuelto',
       description:
         'Una unidad parada no solo pierde el viaje. Pierde la ruta, pierde pasajeros y drena tu margen mientras esperas que alguien la resuelva.',
     },
@@ -61,11 +63,49 @@ export const content = {
       },
       {
         icon: 'box',
-        title: 'Equipo genérico para flota específica',
+        title: 'Equipo genérico para flotilla específica',
         description:
           'Un autobús de 12 metros no necesita lo mismo que una sprinter. Instalar el equipo equivocado es instalar el problema dos veces.',
       },
     ],
+  },
+  kits: {
+    eyebrow: 'Nuestros equipos',
+    title: 'Equipo recomendado según el tipo de flotilla',
+    items: [
+      {
+        emoji: '🚌',
+        title: 'Autobuses de pasajeros',
+        desc: 'Eléctrico, bajo consumo<br/>Instalación no invasiva',
+        cta: 'Cotízalo →',
+        href: '/survey',
+      },
+      {
+        emoji: '🚐',
+        title: 'Sprinters o vans de pasajeros',
+        desc: 'Eléctrico compacto<br/>Silencioso y ligero',
+        cta: 'Cotízalo →',
+        href: '/survey',
+      },
+      {
+        emoji: '🚛',
+        title: 'Tractocamiones de carga',
+        desc: 'Eléctrico a motor parado, 24V<br/>Ahorro de diesel inmediato',
+        cta: 'Cotízalo →',
+        href: '/survey',
+      },
+      {
+        emoji: '🚚',
+        title: 'Carga refrigerada',
+        desc: 'Eléctrico EV + Standby RSB<br/>Frío continuo sin motor encendido',
+        cta: 'Cotízalo →',
+        href: '/survey',
+      },
+    ],
+    help: 'No estás seguro de cual kit necesitas?',
+    helpLink: 'Llena este quiz con tu información →',
+    helpHref: '/survey',
+    helpEnd: 'Nosotros lo identificamos y te contactamos.',
   },
   props: {
     banner: {
@@ -89,7 +129,7 @@ export const content = {
       },
       {
         icon: 'settings',
-        title: 'Ingeniería a medida para tu tipo de flota',
+        title: 'Ingeniería a medida para tu tipo de flotilla',
         description:
           'Autobuses, sprinters, tractocamiones y refrigeración. El equipo correcto para cada tipo de unidad.',
       },
@@ -111,7 +151,7 @@ export const content = {
     items: [
       {
         number: '01',
-        title: 'Cuéntanos tu flota',
+        title: 'Cuéntanos tu flotilla',
         description:
           'Tipo de vehículo, número de unidades y zona de operación. Con eso hacemos el diagnóstico.',
       },
@@ -136,11 +176,11 @@ export const content = {
     ],
   },
   ctaFinal: {
-    title: 'Tu flota no puede esperar otra temporada.',
+    title: 'Tu flotilla no puede esperar otra temporada de calor.',
     description:
       'Dinos cuántas unidades tienes y de qué tipo. En menos de 24 horas tienes tu cotización personalizada.',
     cta: 'Cotizar por WhatsApp',
-    href: 'https://wa.me/523336903866?text=Hola%2C%20quiero%20una%20cotizaci%C3%B3n%20de%20A%2FC%20para%20mi%20flota%20de%20transporte.',
+    href: `https://wa.me/${info.whatsapp.value}?text=Hola%2C%20quiero%20una%20cotizaci%C3%B3n%20de%20A%2FC%20para%20mi%20flotilla%20de%20transporte.`,
     micro: 'Sin catálogos · Sin presión · Solo los números que necesitas para decidir',
   },
   footer: {
@@ -152,6 +192,6 @@ export const content = {
   },
   waFloat: {
     label: 'Cotizar ahora',
-    href: 'https://wa.me/523336903866?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20A%2FC%20para%20mi%20flota.',
+    href: 'https://wa.me/523336903866?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20A%2FC%20para%20mi%20flotilla.',
   },
 };

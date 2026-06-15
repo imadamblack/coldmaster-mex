@@ -7,9 +7,9 @@ export const info = {
     recipients: [""],
     subject: "New Lead",
   },
-  phoneNumber: "+1",
+  phoneNumber: "+52",
   whatsapp: {
-    value: "+1",
+    value: "+52",
     message: "",
   },
   social: {

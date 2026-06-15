@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { info } from '../../info';
 import { content } from '../../content';
 import Link from 'next/link';
 
@@ -123,7 +123,7 @@ export const Hero = () => (
         </p>
 
         {/* CTA */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <div className="flex flex-col gap-4 mb-6">
           <CTAButton href={content.hero.cta.href} className="!py-5 !px-8">
             {/*<Icon name="whatsapp" className="w-5 h-5" />*/}
             {content.hero.cta.main}
@@ -205,6 +205,73 @@ const Problema = () => (
     </div>
   </section>
 );
+
+function Kits() {
+  return (
+    <section id="kits" className="py-20 bg-brand-4">
+      <div className="container py-20">
+        <div>
+          <div className="text-center mb-13">
+            <Eyebrow>{content.kits.eyebrow}</Eyebrow>
+            <h2
+              className="font-black uppercase text-white">
+              {content.kits.title}
+            </h2>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mx-auto mb-7 items-stretch">
+          {content.kits.items.map((kit, i) => (
+            <div key={kit.title}>
+              <div
+                className="group flex flex-col h-full bg-[#1e2a38] border border-white/[0.06] hover:border-[#1a6fff] hover:-translate-y-1 hover:bg-[#243347] rounded-lg px-6 py-8 text-center transition-all duration-200 text-white"
+              >
+                <span className="text-4xl mb-3.5 block">{kit.emoji}</span>
+                <h3 className="ft-2 font-extrabold uppercase mb-2">
+                  {kit.title}
+                </h3>
+                <p className="ft-1 text-[#8a9ab0] leading-snug mb-4 flex-grow" dangerouslySetInnerHTML={{__html: kit.desc}}/>
+                <Link href="/survey">
+                  <a className="-ft-2 font-bold uppercase text-[#1a6fff]">
+                    {kit.cta}
+                  </a>
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <p className="text-center ft-0 font-semibold text-[#8a9ab0]">
+            {content.kits.help}<br/>
+            <a href={content.kits.helpHref} className="text-[#1a6fff] hover:underline">
+              {content.kits.helpLink}
+            </a><br/>
+            {content.kits.helpEnd}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-4 w-[32rem] mx-auto justify-center my-8">
+          <Link href="/survey" passHref>
+            <div
+              className="ft-0 w-full bg-white hover:bg-[#d6f0ff] text-[#1a6fff] text-center font-extrabold uppercase px-10 py-4 rounded hover:-translate-y-0.5 transition-all duration-200"
+            >
+              Encuentra tu kit →
+            </div>
+          </Link>
+          <a
+            href={`tel:${info.phoneNumber}`}
+            target={"_blank"}
+            onClick={() => fbEvent('PhoneCall Click')}
+            className="ft-0 w-full border-2 border-white/50 hover:border-white hover:bg-white/10 text-white text-center font-bold uppercase px-8 py-4 rounded transition-all duration-200"
+          >
+            📞 Llámanos
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 // ─── PROPS ─────────────────────────────────────────────────────────────────────
 const Props = () => (
@@ -358,10 +425,11 @@ export default function ColdmasterLandingPage() {
       <Hero/>
       <Clients/>
       <Problema/>
+      <Kits/>
       <Props/>
       <Proceso/>
       <CTAFinal/>
-      <Footer/>
+      {/*<Footer/>*/}
       {/*<WAFloat />*/}
     </main>
   );
