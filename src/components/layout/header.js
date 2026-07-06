@@ -29,10 +29,10 @@ export default function Header() {
         </div>
         <div className="fixed inset-x-0 bottom-0 md:hidden border-t border-white/10 bg-[#0d1629]/50 backdrop-blur px-6 py-4 flex flex-col gap-4">
           <CTAButton
-            href={content.nav.ctaHref}
+            href={`https://wa.me/${info.whatsapp.value}`}
             className="!py-3 !-ft-1 justify-center"
           >
-            Comienza a cotizar
+            Cotiza en WhatsApp
           </CTAButton>
         </div>
       </div>
