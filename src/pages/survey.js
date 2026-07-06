@@ -5,58 +5,10 @@ import { useRouter } from 'next/router';
 import { setCookie } from 'cookies-next';
 import StepRenderer from '../components/form/stepRenderer';
 import fbEvent from '../services/fbEvents';
-import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { info } from '../../info';
-import { CTAButton, Hero, Icon } from './index';
+import { Icon } from './index';
 import { content } from '../../content';
-
-/* ─────────────────────────────────────────
-   FADE-IN HOOK
-───────────────────────────────────────── */
-function useFadeIn() {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) { setVisible(true); obs.unobserve(el); }
-      },
-      { threshold: 0.1 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return { ref, visible };
-}
-
-function FadeIn({ children, className = '', delay = 0 }) {
-  const { ref, visible } = useFadeIn();
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'} ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-/* ─────────────────────────────────────────
-   SHARED COMPONENTS
-───────────────────────────────────────── */
-const CheckIcon = ({ className = 'w-3.5 h-3.5' }) => (
-  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
-
-const SectionLabel = ({ children }) => (
-  <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#1a6fff] mb-3">{children}</p>
-);
 
 /* ─────────────────────────────────────────
    INTRO
@@ -340,7 +292,6 @@ export default function Survey({ lead, utm }) {
     window.scrollTo(0, 0);
   }, [showIntro]);
 
-  const user_type = watch('user_type');
   let formSteps = setFormSteps({ fullName: lead.fullName, phone: lead.phone });
 
   useEffect(() => {
@@ -465,6 +416,7 @@ export default function Survey({ lead, utm }) {
         fullName,
         email,
         phone,
+        user_type: 'a/c'
       };
 
       const res = await fetch(info.surveyWebhook, {

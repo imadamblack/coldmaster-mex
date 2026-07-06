@@ -1,0 +1,561 @@
+'use client';
+import { useForm, FormProvider } from 'react-hook-form';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/router';
+import { setCookie } from 'cookies-next';
+import StepRenderer from '../components/form/stepRenderer';
+import fbEvent from '../services/fbEvents';
+import { motion, AnimatePresence } from 'framer-motion';
+import { info } from '../../info';
+import { Icon } from './index';
+import { content } from './refrigeracion';
+
+const Intro = ({ onButtonClick }) => (
+  <motion.div
+    key="intro"
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    transition={{ duration: 0.5 }}
+    className="relative h-[100dvh] flex flex-col md:justify-center overflow-hidden"
+  >
+    <section
+      className="h-[100dvh] pt-56 pb-8 px-6 relative overflow-hidden z-0"
+      style={{ backgroundColor: '#0d1629' }}
+    >
+      <div
+        className="absolute inset-0 opacity-[0.07] z-10"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+        }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0d1629] via-[#0d1629]/80 to-transparent pointer-events-none z-10" />
+      <div className="absolute inset-0 bg-[url('/hero.jpg')] bg-cover bg-bottom pointer-events-none -z-10" />
+
+      <div className="container flex flex-col mx-auto relative h-full z-10">
+        <div className="max-w-5xl flex flex-col flex-grow">
+          {/* Badge */}
+          <div className="mb-6">
+          <span className="inline-flex items-center gap-4 -ft-3 font-bold tracking-widest uppercase bg-white/10 text-neutral-300 border border-white/10 px-6 py-2 rounded-full">
+            <span className="w-2 h-2 rounded-full bg-[#264596] animate-pulse" />
+            {content.hero.badge}
+          </span>
+          </div>
+
+          {/* Headline */}
+          <h1 className="ft-6 font-black text-white leading-[1.05] tracking-tight mb-6">
+            {content.hero.description}
+          </h1>
+
+          <p className="ft-1 text-neutral-200 mb-4 leading-relaxed max-w-2xl flex-grow">
+            {content.hero.ctaLabel}
+          </p>
+
+          {/* CTA */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <a
+              className={`cursor-pointer inline-flex items-center gap-2 bg-brand-5 hover:bg-[#1a3478] text-white font-semibold px-7 py-4 rounded-xl transition-all duration-200 shadow-lg shadow-[#264596]/30 hover:shadow-[#264596]/50 ft-1`}
+              onClick={() => onButtonClick(false)}
+            >
+              Comienza aquí
+              <Icon name="arrow" className="w-4 h-4"/>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </motion.div>
+);
+
+/* ─────────────────────────────────────────
+   FORM STEPS — Refrigeración (vans y camiones ligeros de carga)
+───────────────────────────────────────── */
+
+const stepsB2B = () => ([
+  {
+    type: 'radio',
+    name: 'vehicle_type',
+    eyebrow: 'Tu unidad',
+    title: '¿Qué tipo de unidad necesitas equipar?',
+    inputOptions: { required: 'Selecciona una opción' },
+    options: [
+      {
+        value: 'van-sprinter',
+        label: '🚐 Van o unidad ligera (tipo Sprinter)',
+        sub: 'Reparto urbano o última milla',
+      },
+      {
+        value: 'rabon-truck',
+        label: '🚚 Camión rabón',
+        sub: 'Carga media, rutas cortas o medias',
+      },
+      {
+        value: 'truck-5-8t',
+        label: '🚛 Camión de 5 a 8 toneladas',
+        sub: 'Rutas más largas, mayor volumen',
+      },
+      {
+        value: 'standby-only',
+        label: '🔌 Ya tengo equipo, necesito standby',
+        sub: 'Mantener el frío en carga y descarga',
+      },
+      {
+        value: 'mixed-fleet',
+        label: '🗂️ Flota mixta',
+        sub: 'Tengo varios tipos de unidad',
+      },
+    ],
+    cols: 1,
+  },
+  {
+    type: 'radio',
+    name: 'product_type',
+    eyebrow: 'Tu carga',
+    title: '¿Qué producto transportas principalmente?',
+    inputOptions: { required: 'Selecciona una opción' },
+    options: [
+      {
+        value: 'dairy-refrigerated',
+        label: '🥛 Lácteos o refrigerados',
+        sub: 'Conservación entre 2°C y 3°C',
+      },
+      {
+        value: 'frozen-meat-seafood',
+        label: '🥩 Congelados, cárnicos o mariscos',
+        sub: 'Congelación entre -15°C y -18°C',
+      },
+      {
+        value: 'flowers-produce',
+        label: '🌸 Flores o frutas frescas',
+      },
+      {
+        value: 'pharma',
+        label: '💊 Productos farmacéuticos',
+      },
+      {
+        value: 'other-perishable',
+        label: '📦 Otro tipo de carga perecedera',
+      },
+    ],
+    cols: 1,
+  },
+  {
+    type: 'radio',
+    name: 'fleet_size',
+    eyebrow: 'Tu operación',
+    title: '¿Cuántas unidades quieres equipar?',
+    inputOptions: { required: 'Selecciona una opción' },
+    options: [
+      { value: '1', label: '🔹 1 unidad' },
+      { value: '2-5', label: '🔹 2 a 5 unidades' },
+      { value: '6-15', label: '🔷 6 a 15 unidades' },
+      { value: '15-plus', label: '🏭 Más de 15 unidades' },
+    ],
+    cols: 1,
+  },
+  {
+    type: 'radio',
+    name: 'current_situation',
+    eyebrow: 'Tu situación actual',
+    title: '¿Cómo describirías tu situación con el frío en tus unidades hoy?',
+    inputOptions: { required: 'Selecciona una opción' },
+    options: [
+      {
+        value: 'no-equipment',
+        label: '⚠️ No tengo sistema de refrigeración todavía',
+        sub: 'Quiero instalarlo por primera vez',
+      },
+      {
+        value: 'equipment-fails',
+        label: '🔧 Tengo un equipo, pero no sostiene bien la temperatura',
+        sub: 'Rechazos o mermas frecuentes',
+      },
+      {
+        value: 'adding-unit',
+        label: '➕ Tengo un equipo funcional, busco cotizar una unidad adicional',
+      },
+      {
+        value: 'recent-loss',
+        label: '🚨 Tuve una pérdida reciente de producto por falla de temperatura',
+      },
+    ],
+    cols: 1,
+  },
+  {
+    type: 'radio',
+    name: 'decision_timing',
+    eyebrow: 'Tu decisión',
+    title: '¿Para cuándo necesitas el equipo instalado?',
+    inputOptions: { required: 'Selecciona una opción' },
+    options: [
+      {
+        value: 'asap',
+        label: '🔴 Lo antes posible, menos de 1 mes',
+        sub: 'Necesito solución en las próximas semanas',
+      },
+      {
+        value: '1-3-months',
+        label: '🟡 En 1 a 3 meses',
+        sub: 'Estoy cotizando y comparando opciones',
+      },
+      {
+        value: 'next-quarter',
+        label: '🟢 Estoy planeando para el próximo trimestre',
+      },
+      {
+        value: 'exploring',
+        label: '🔵 Solo estoy investigando opciones',
+      },
+    ],
+    cols: 1,
+  },
+  {
+    type: 'textarea',
+    name: 'comments',
+    title: '¿Hay algo específico que debamos saber sobre tu operación?',
+    placeholder: 'Modelo de unidades, volumen aproximado de la caja en m³, ubicación, o cualquier detalle importante',
+    inputOptions: { required: false },
+    cols: 4,
+  },
+  {
+    type: 'opt-in',
+    title: 'Último paso.',
+    description: 'Déjanos tus datos y un especialista te contactará para recomendarte el equipo correcto y preparar tu cotización.',
+    fields: [
+      {
+        type: 'text',
+        name: 'fullName',
+        title: 'Nombre completo',
+        inputOptions: { required: 'Escribe tu nombre' },
+      },
+      {
+        type: 'text',
+        name: 'email',
+        title: 'Correo electrónico',
+        inputOptions: { required: 'Escribe tu correo' },
+      },
+      {
+        type: 'tel',
+        name: 'phone',
+        title: 'Teléfono o WhatsApp',
+        inputOptions: {
+          required: 'Escribe tu teléfono',
+          maxLength: { value: 10, message: 'Escribe un número de 10 dígitos' },
+          minLength: { value: 10, message: 'Escribe un número de 10 dígitos' },
+        },
+      },
+    ],
+  },
+]);
+
+// Función que arma el array completo según user_type
+const setFormSteps = ({fullName, phone}) => stepsB2B();
+
+/* ─────────────────────────────────────────
+   PAGE
+───────────────────────────────────────── */
+export default function Survey({ lead, utm }) {
+  const [showIntro, setShowIntro] = useState(true);
+  const [showOutro, setShowOutro] = useState(false);
+  const [formStep, setFormStep] = useState(0);
+  const [inputError, setInputError] = useState(null);
+  const [sending, setSending] = useState(false);
+
+  const methods = useForm({ mode: 'all' });
+  const { register, handleSubmit, formState: { errors }, watch } = methods;
+  const router = useRouter();
+
+  useEffect(() => {
+    if (showIntro) {
+      const timer = setTimeout(() => setShowIntro(true), 6000);
+      return () => clearTimeout(timer);
+    }
+    window.scrollTo(0, 0);
+  }, [showIntro]);
+
+  let formSteps = setFormSteps({ fullName: lead.fullName, phone: lead.phone });
+
+  useEffect(() => {
+    const current = formSteps[formStep];
+    if (current?.autoAdvance) {
+      const timer = setTimeout(
+        () => setFormStep((prev) => Math.min(prev + 1, formSteps.length - 1)),
+        5000,
+      );
+      return () => clearTimeout(timer);
+    }
+  }, [formStep]);
+
+  useEffect(() => {
+    const step = formSteps[formStep];
+    if (step?.type === 'checkpoint') {
+      fbEvent(step?.name);
+    }
+  }, [formStep]);
+
+  const lastInputIndex = formSteps.reduce((lastIndex, step, i) => {
+    return step.type !== 'checkpoint' ? i : lastIndex;
+  }, 0);
+
+  const getStepFieldNames = (step) => {
+    if (!step) return [];
+
+    if (step.type === 'opt-in') {
+      return step.fields.map((field) => field.name);
+    }
+
+    if (step.name) {
+      return [step.name];
+    }
+
+    return [];
+  };
+
+  const requiredContactFields = ['fullName', 'email', 'phone'];
+
+  const handlePrimaryButtonClick = async () => {
+    if (sending) return;
+
+    const currentStep = formSteps[formStep];
+    const fieldNames = getStepFieldNames(currentStep);
+
+    const currentStepIsValid = await methods.trigger(fieldNames, {
+      shouldFocus: true,
+    });
+
+    if (!currentStepIsValid) {
+      setInputError(formStep);
+      return;
+    }
+
+    if (formStep !== lastInputIndex) {
+      setInputError(null);
+      window.scrollTo(0, 0);
+      setFormStep((prev) => Math.min(prev + 1, formSteps.length - 1));
+      return;
+    }
+
+    const contactIsValid = await methods.trigger(requiredContactFields, {
+      shouldFocus: true,
+    });
+
+    if (!contactIsValid) {
+      setInputError(formStep);
+      return;
+    }
+
+    handleSubmit(onSubmit)();
+  };
+
+  const handleNext = async () => {
+    const currentStep = formSteps[formStep];
+
+    if (currentStep.type === 'checkpoint') {
+      return setFormStep((prev) => Math.min(prev + 1, formSteps.length - 1));
+    }
+
+    const fieldNames = getStepFieldNames(currentStep);
+
+    const valid = await methods.trigger(fieldNames, {
+      shouldFocus: true,
+    });
+
+    if (!valid) {
+      setInputError(formStep);
+      return;
+    }
+
+    setInputError(null);
+    window.scrollTo(0, 0);
+    setFormStep((prev) => Math.min(prev + 1, formSteps.length - 1));
+  };
+
+  const onSubmit = async (data) => {
+    const fullName = data.fullName?.trim();
+    const email = data.email?.trim();
+    const phone = data.phone?.trim();
+
+    if (!fullName || !email || !phone) {
+      console.warn('Blocked incomplete lead:', data);
+
+      await methods.trigger(['fullName', 'email', 'phone'], {
+        shouldFocus: true,
+      });
+
+      return;
+    }
+
+    setSending(true);
+
+    try {
+      data.dateAdded = Date.now();
+
+      const payload = {
+        ...lead,
+        ...data,
+        ...utm,
+        fullName,
+        email,
+        phone,
+        user_type: 'refrigeracion'
+      };
+
+      const res = await fetch(info.surveyWebhook, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!res.ok) {
+        throw new Error(`Webhook error: ${res.status}`);
+      }
+
+      const result = await res.json().catch(() => ({}));
+
+      fbEvent('Lead', {
+        phone,
+        externalID: result.id,
+      });
+
+      setCookie('lead', {
+        ...data,
+        id: result.id,
+      });
+
+      await router.push('/thankyou');
+    } catch (err) {
+      console.error('Submit error:', err);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="relative flex flex-col flex-grow bg-gradient-to-t from-blue-50 to-white">
+      <AnimatePresence mode="wait">
+        {showIntro && <Intro onButtonClick={setShowIntro} />}
+
+        {!showIntro && !showOutro && (
+          <motion.div
+            key="survey"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-col flex-grow pb-[8rem]"
+          >
+            {/* Progress bar */}
+            <div className="sticky top-0 bg-white mx-auto w-full max-w-[56rem] p-8 z-10">
+              <div className="relative bg-gray-200 rounded-full overflow-hidden">
+                <div
+                  className="h-4 bg-[#1a6fff] transition-all duration-500"
+                  style={{ width: `${((formStep + 1) / formSteps.length) * 100}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="relative container !px-0 md:pb-0 flex flex-col flex-grow md:flex-grow-0 items-center pointer-events-auto touch-auto">
+              <div className="survey-card">
+                <FormProvider {...methods}>
+                  <form
+                    className="flex flex-col flex-grow"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                  >
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={formStep}
+                        initial={{ opacity: 0, x: 100 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -100 }}
+                        transition={{ duration: 0.4, ease: 'easeInOut' }}
+                      >
+                        <StepRenderer
+                          step={formSteps[formStep]}
+                          index={formStep}
+                          currentStep={formStep}
+                          errors={errors}
+                          inputError={inputError}
+                          errorMessage={errors[formSteps[formStep]?.name]?.message}
+                          register={register}
+                        />
+                      </motion.div>
+                    </AnimatePresence>
+
+                    {/* Nav buttons */}
+                    <div className={`fixed p-8 bottom-0 inset-x-0 grid ${formSteps[formStep].type === 'checkpoint' ? 'grid-cols-1' : 'grid-cols-2'} gap-8 w-full mt-auto bg-white border-t-2 border-gray-200 z-50`}>
+                      {formSteps[formStep].type !== 'checkpoint' && (
+                        <button
+                          type="button"
+                          onClick={() => setFormStep(formStep - 1)}
+                          className="!bg-transparent !text-brand-1 border-none !w-full hover:text-brand-1 disabled:!text-gray-100"
+                          disabled={formStep <= 0}
+                        >
+                          Back
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={sending}
+                        onClick={handlePrimaryButtonClick}
+                        className="mt-auto !w-full"
+                      >
+                        {sending && <span className="animate-spin mr-4">+</span>}
+                        {formStep === lastInputIndex ? 'Submit' : 'Next'}
+                      </button>
+                    </div>
+                  </form>
+                </FormProvider>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export async function getServerSideProps(ctx) {
+  const { req, query } = ctx;
+  const cookiesHeader = req.headers.cookie || '';
+  const keys = ['utm', '_fbc', '_fbp', 'lead'];
+  const cookies = {};
+
+  for (const key of keys) {
+    const raw = cookiesHeader
+      .split('; ')
+      .find(c => c.startsWith(`${key}=`))
+      ?.split('=')[1];
+    if (!raw) continue;
+    try {
+      const clean = raw.startsWith('j%3A') ? raw.slice(4) : raw;
+      cookies[key] = JSON.parse(decodeURIComponent(clean));
+    } catch {
+      cookies[key] = decodeURIComponent(raw);
+    }
+  }
+
+  const utmFromQuery = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(param => {
+    if (query[param]) utmFromQuery[param] = query[param];
+  });
+
+  const utm = Object.keys(utmFromQuery).length > 0 ? utmFromQuery : cookies.utm ?? null;
+  const { lead } = cookies;
+
+  return {
+    props: {
+      lead: {
+        fullName: lead?.fullName ?? '',
+        phone:    lead?.phone    ?? '',
+        whatsapp: lead?.whatsapp ?? '',
+        sheetRow: lead?.sheetRow ?? '',
+      },
+      utm,
+    },
+  };
+}
